@@ -49,6 +49,15 @@ class TestVtt(unittest.TestCase):
             os.remove(p_note)
             os.remove(p_inv)
 
+    def test_cue_after_header_and_note_like_ids_are_kept(self):
+        p = _write("WEBVTT\n00:00:00.000 --> 00:00:01.000\n第一句\n\n"
+                   "NOTE1\n00:00:01.000 --> 00:00:02.000\n第二句\n\n"
+                   "STYLE-guide\n00:00:02.000 --> 00:00:03.000\n第三句\n")
+        try:
+            self.assertEqual([s[2] for s in parse_vtt(p)], ["第一句", "第二句", "第三句"])
+        finally:
+            os.remove(p)
+
 
 if __name__ == "__main__":
     unittest.main()

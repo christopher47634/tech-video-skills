@@ -48,8 +48,8 @@ export function validateManifest(manifest, readFile) {
       ids.add(s.id);
     }
     if (s.type && !["doc", "skill"].includes(s.type)) errs.push(`${tag}: type 只能是 doc 或 skill`);
-    if (s.path) {
-      if (s.path.includes("\\") || s.path.startsWith("/") || /(^|\/)\.\.(\/|$)/.test(s.path)) {
+    if (typeof s.path === "string" && s.path.trim()) {
+      if (s.path.includes("\\") || /^(\/|[A-Za-z]:)/.test(s.path) || /(^|\/)\.\.(\/|$)/.test(s.path)) {
         errs.push(`${tag}: path "${s.path}" 必须是使用 / 的仓库内相对路径，不能含 .. 或绝对路径`);
       } else {
         const text = readFile(s.path);

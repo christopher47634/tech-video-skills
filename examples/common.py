@@ -37,8 +37,9 @@ def parse_vtt(path):
         lines = [ln for ln in block.strip().split("\n") if ln.strip()]
         if not lines:
             continue
-        head = lines[0].strip()
-        if head.startswith(("WEBVTT", "NOTE", "STYLE", "REGION")):
+        # 注释块必须是独立的 NOTE/STYLE/REGION 关键字；"NOTE1" 之类是合法的字幕 id。
+        # WEBVTT 头不跳过：头与首条字幕之间没有空行时，两者会落在同一个 block 里。
+        if re.match(r"(?:NOTE(?:\s|$)|(?:STYLE|REGION)\s*$)", lines[0].strip()):
             continue
         for i, line in enumerate(lines):
             if "-->" in line:
